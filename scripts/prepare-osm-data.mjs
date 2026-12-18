@@ -5,6 +5,7 @@
  * Output: public/data/{bengaluru-core.json,tiles/,landmarks.json,metro-network.json}
  */
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -15,8 +16,19 @@ const OUT = join(ROOT, 'public', 'data');
 const TILES = join(OUT, 'tiles');
 
 const TILE_SIZE = 0.04; // degrees ≈ 4.4 km
-const ORIGIN = [12.84, 77.45];
-const METRO_BBOX = [12.84, 77.45, 13.2, 77.78];
+const ORIGIN = [12.78, 77.42];
+const METRO_BBOX = [12.78, 77.42, 13.24, 77.82];
+
+const pbfArg = process.argv.slice(2).find((a) => a.endsWith('.pbf'));
+if (pbfArg) {
+  const script = join(__dirname, 'extract-bengaluru-pbf.py');
+  const r = spawnSync('uv', ['run', '--with', 'osmium', 'python3', script, pbfArg], { stdio: 'inherit' });
+  if (r.error) {
+    const py = spawnSync('python3', [script, pbfArg], { stdio: 'inherit' });
+    process.exit(py.status ?? 1);
+  }
+  process.exit(r.status ?? 0);
+}
 const CORE_BBOX = [12.945, 77.565, 12.995, 77.625];
 
 const LANDMARKS = [
