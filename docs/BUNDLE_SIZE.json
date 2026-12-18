@@ -1,0 +1,18 @@
+{
+  "generatedAt": "2026-12-18T18:27:23.766Z",
+  "appBundle": {
+    "raw": 70659,
+    "gz": 23972,
+    "count": 2
+  },
+  "threeVendor": {
+    "raw": 542015,
+    "gz": 137338,
+    "count": 1
+  },
+  "geoData": {
+    "raw": 2212129,
+    "gz": 453526,
+    "count": 85
+  }
+}

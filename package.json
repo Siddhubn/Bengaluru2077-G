@@ -1,0 +1,28 @@
+{
+  "name": "bengaluru-2077-grok",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "BENGALURU 2077 — The City Beyond the Map. Real-time 3D digital twin.",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build && node scripts/report-bundle-size.mjs",
+    "preview": "vite preview",
+    "prepare:data": "node scripts/prepare-osm-data.mjs",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test",
+    "lint": "tsc --noEmit"
+  },
+  "dependencies": {
+    "three": "^0.170.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.49.0",
+    "@types/node": "^26.6.12",
+    "@types/three": "^0.170.0",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.3",
+    "vitest": "^2.1.8"
+  }
+}
