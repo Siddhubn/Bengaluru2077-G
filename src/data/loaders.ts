@@ -3,6 +3,19 @@ import type { CityDataset, LandmarkFeature } from './types';
 
 const BASE = import.meta.env.BASE_URL;
 
+export async function loadMacroDataset(
+  onStatus?: (msg: string) => void,
+): Promise<CityDataset | null> {
+  onStatus?.('Loading Greater Bengaluru macro network…');
+  try {
+    const res = await fetch(`${BASE}data/bengaluru-macro.json`, { cache: 'force-cache' });
+    if (!res.ok) return null;
+    return normalizeDataset(await res.json());
+  } catch {
+    return null;
+  }
+}
+
 export async function loadCoreDataset(
   onStatus?: (msg: string) => void,
 ): Promise<{ dataset: CityDataset; status: string }> {

@@ -32,7 +32,7 @@ export function createMinimap(onJump: (lat: number, lon: number) => void): Minim
 
   let dataset: CityDataset | null = null;
   let view: UrlViewState | null = null;
-  let bbox: [number, number, number, number] = [12.84, 77.55, 13.05, 77.72];
+  let bbox: [number, number, number, number] = [12.78, 77.42, 13.24, 77.82];
 
   function project(lat: number, lon: number): [number, number] {
     const [s, w, n, e] = bbox;

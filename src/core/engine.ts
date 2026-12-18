@@ -16,7 +16,12 @@ import { buildRoadsMesh } from '@/geometry/roads';
 import { buildAreaMeshes } from '@/geometry/areas';
 import { buildMetroMesh, segmentsFromNetwork } from '@/geometry/metro';
 import { buildLandmarkMarkers } from '@/geometry/landmarks';
-import { loadCoreDataset, loadLandmarks, loadMetroNetwork } from '@/data/loaders';
+import {
+  loadCoreDataset,
+  loadLandmarks,
+  loadMacroDataset,
+  loadMetroNetwork,
+} from '@/data/loaders';
 import { TileManager } from '@/data/tile-manager';
 import { getMode } from '@/modes/registry';
 import { AppState } from '@/state/app-state';
@@ -25,8 +30,25 @@ import {
   mergeViewState,
   parseUrlState,
 } from '@/state/url-state';
-import type { VizModeId } from '@/data/types';
+import type { CityDataset, VizModeId } from '@/data/types';
 import { unproject } from '@/data/projection';
+
+interface TileMeshRecord {
+  buildings?: THREE.Object3D;
+  roads?: THREE.Object3D;
+  water?: THREE.Object3D;
+  parks?: THREE.Object3D;
+  bCount: number;
+  rCount: number;
+  tris: number;
+}
+
+function disposeObject(obj: THREE.Object3D): void {
+  obj.traverse((child) => {
+    const mesh = child as THREE.Mesh;
+    if (mesh.geometry) mesh.geometry.dispose();
+  });
+}
 
 export class CityEngine {
   readonly state = new AppState();
@@ -39,6 +61,9 @@ export class CityEngine {
   private root = new THREE.Group();
   private layers: Record<string, THREE.Object3D> = {};
   private tileManager: TileManager | null = null;
+  private tileRecords = new Map<string, TileMeshRecord>();
+  private macroDataset: CityDataset | null = null;
+  private lastTileKey = '';
   private running = false;
   private visible = true;
   private clock = new THREE.Clock();
@@ -49,12 +74,16 @@ export class CityEngine {
 
   constructor(private readonly canvas: HTMLCanvasElement) {
     this.scene.background = new THREE.Color(0x05080c);
-    this.scene.fog = new THREE.FogExp2(0x05080c, 0.00008);
+    this.scene.fog = new THREE.FogExp2(0x05080c, 0.00005);
     this.scene.add(this.root);
   }
 
   supportsWebGL2(): boolean {
     return !!this.bundle?.supportsWebGL2;
+  }
+
+  getMacroDataset(): CityDataset | null {
+    return this.macroDataset;
   }
 
   async init(onStatus?: (msg: string) => void): Promise<boolean> {
@@ -66,53 +95,108 @@ export class CityEngine {
 
     this.scene.add(new THREE.AmbientLight(0x6a90a4, 0.55));
     const key = new THREE.DirectionalLight(0xb7dceb, 0.9);
-    key.position.set(4000, 6000, 2000);
+    key.position.set(8000, 14000, 5000);
     this.scene.add(key);
 
     this.materials = createCityMaterials(this.uniforms);
+
+    // Ground covers full Greater Bengaluru (~51 km N-S x ~44 km E-W)
     this.layers.ground = new THREE.Group();
     const ground = new THREE.Mesh(
-      new THREE.CircleGeometry(20000, 64),
+      new THREE.CircleGeometry(42000, 96),
       this.materials.ground,
     );
     ground.rotation.x = -Math.PI / 2;
     ground.position.y = -2;
     (this.layers.ground as THREE.Group).add(ground);
-    const grid = new THREE.GridHelper(20000, 200, 0x1a4a58, 0x0c222c);
+    const grid = new THREE.GridHelper(76000, 190, 0x1a4a58, 0x0c222c);
     grid.position.y = -1.5;
     (this.layers.ground as THREE.Group).add(grid);
     this.root.add(this.layers.ground);
 
-    onStatus?.('Loading city data…');
-    this.state.setStatus('Loading city data…');
+    onStatus?.('Loading Greater Bengaluru data…');
+    this.state.setStatus('Loading Greater Bengaluru data…');
 
-    const [{ dataset, status }, landmarks, metroNet] = await Promise.all([
+    const [macro, { dataset, status }, landmarks, metroNet] = await Promise.all([
+      loadMacroDataset(onStatus),
       loadCoreDataset(onStatus),
       loadLandmarks(),
       loadMetroNetwork(),
     ]);
+    this.macroDataset = macro;
 
+    // Container groups for Tier 1 (macro) + Tier 2 (core + streamed tiles)
+    const buildingsRoot = new THREE.Group();
+    buildingsRoot.name = 'buildings';
+    this.layers.buildings = buildingsRoot;
+    this.root.add(buildingsRoot);
+
+    const roadsRoot = new THREE.Group();
+    roadsRoot.name = 'roads';
+    this.layers.roads = roadsRoot;
+    this.root.add(roadsRoot);
+
+    const waterRoot = new THREE.Group();
+    waterRoot.name = 'water';
+    this.layers.water = waterRoot;
+    this.root.add(waterRoot);
+
+    const parksRoot = new THREE.Group();
+    parksRoot.name = 'parks';
+    this.layers.parks = parksRoot;
+    this.root.add(parksRoot);
+
+    // Tier 1: City-wide Greater Bengaluru Macro Layer
+    if (macro) {
+      if (macro.buildings.length) {
+        const mb = buildBuildingsMesh(macro.buildings, this.materials.buildings, {
+          limit: macro.buildings.length,
+        });
+        mb.group.name = 'macro-buildings';
+        buildingsRoot.add(mb.group);
+        this.stats.buildings += mb.count;
+        this.stats.triangles += mb.triangles;
+      }
+      if (macro.roads.length) {
+        const mr = buildRoadsMesh(macro.roads, this.materials.roads);
+        mr.mesh.name = 'macro-roads';
+        roadsRoot.add(mr.mesh);
+        this.stats.roads += mr.count;
+      }
+      if (macro.water.length) {
+        const mw = buildAreaMeshes(macro.water, this.materials.water, 0.35);
+        mw.name = 'macro-water';
+        waterRoot.add(mw);
+      }
+      if (macro.parks.length) {
+        const mp = buildAreaMeshes(macro.parks, this.materials.parks, 0.5);
+        mp.name = 'macro-parks';
+        parksRoot.add(mp);
+      }
+    }
+
+    // Tier 2 (immediate first paint): Central Bengaluru Core
     const quality = this.state.quality;
     const built = buildBuildingsMesh(dataset.buildings, this.materials.buildings, {
       limit: quality.maxBuildings,
     });
-    this.layers.buildings = built.group;
-    this.root.add(built.group);
-    this.stats.buildings = built.count;
-    this.stats.triangles = built.triangles;
+    built.group.name = 'core-buildings';
+    buildingsRoot.add(built.group);
+    this.stats.buildings += built.count;
+    this.stats.triangles += built.triangles;
 
-    const roads = buildRoadsMesh(dataset.roads, this.materials.roads);
-    this.layers.roads = roads.mesh;
-    this.root.add(roads.mesh);
-    this.stats.roads = roads.count;
+    const coreRoads = buildRoadsMesh(dataset.roads, this.materials.roads);
+    coreRoads.mesh.name = 'core-roads';
+    roadsRoot.add(coreRoads.mesh);
+    this.stats.roads += coreRoads.count;
 
-    this.layers.water = buildAreaMeshes(dataset.water, this.materials.water, 0.4);
-    this.layers.water.name = 'water';
-    this.root.add(this.layers.water);
+    const coreWater = buildAreaMeshes(dataset.water, this.materials.water, 0.42);
+    coreWater.name = 'core-water';
+    waterRoot.add(coreWater);
 
-    this.layers.parks = buildAreaMeshes(dataset.parks, this.materials.parks, 0.6);
-    this.layers.parks.name = 'parks';
-    this.root.add(this.layers.parks);
+    const coreParks = buildAreaMeshes(dataset.parks, this.materials.parks, 0.62);
+    coreParks.name = 'core-parks';
+    parksRoot.add(coreParks);
 
     const allLandmarks: import('@/data/types').LandmarkFeature[] = (
       landmarks.length ? landmarks : dataset.landmarks
@@ -128,8 +212,7 @@ export class CityEngine {
     this.root.add(this.layers.landmarks);
 
     const metroSegs = segmentsFromNetwork(metroNet);
-    // Also include OSM metro ways as operational
-    for (const m of dataset.metro) {
+    for (const m of macro?.metro ?? dataset.metro) {
       metroSegs.push({ g: m.g, status: 'operational' });
     }
     const metro = buildMetroMesh(metroSegs, this.materials.metro);
@@ -139,31 +222,87 @@ export class CityEngine {
 
     this.createTrafficParticles();
 
-    // Progressive tiles
+    // Progressive Tier 2 spatial tiles across Greater Bengaluru
     this.tileManager = new TileManager({
       baseUrl: `${import.meta.env.BASE_URL}data`,
-      maxLoadedTiles: 16,
+      maxLoadedTiles: 24,
       onTileLoaded: (id, tile) => {
-        if (!tile.buildings.length || !this.materials) return;
-        const mesh = buildBuildingsMesh(tile.buildings, this.materials.buildings, {
-          limit: 1500,
-        });
-        mesh.group.name = `tile-${id}`;
-        this.layers.buildings?.add(mesh.group);
-        this.stats.buildings += mesh.count;
-        this.stats.loadedTiles = this.tileManager?.loadedCount ?? 0;
+        if (!this.materials || this.tileRecords.has(id)) return;
+        const rec: TileMeshRecord = { bCount: 0, rCount: 0, tris: 0 };
+
+        if (tile.buildings.length) {
+          const mesh = buildBuildingsMesh(tile.buildings, this.materials.buildings, {
+            limit: 900,
+          });
+          mesh.group.name = `tile-b-${id}`;
+          buildingsRoot.add(mesh.group);
+          rec.buildings = mesh.group;
+          rec.bCount = mesh.count;
+          rec.tris = mesh.triangles;
+        }
+        if (tile.roads.length) {
+          const r = buildRoadsMesh(tile.roads, this.materials.roads);
+          r.mesh.name = `tile-r-${id}`;
+          roadsRoot.add(r.mesh);
+          rec.roads = r.mesh;
+          rec.rCount = r.count;
+        }
+        if (tile.water.length) {
+          const w = buildAreaMeshes(tile.water, this.materials.water, 0.44);
+          w.name = `tile-w-${id}`;
+          waterRoot.add(w);
+          rec.water = w;
+        }
+        if (tile.parks.length) {
+          const p = buildAreaMeshes(tile.parks, this.materials.parks, 0.64);
+          p.name = `tile-p-${id}`;
+          parksRoot.add(p);
+          rec.parks = p;
+        }
+
+        this.tileRecords.set(id, rec);
+        this.stats.buildings += rec.bCount;
+        this.stats.roads += rec.rCount;
+        this.stats.triangles += rec.tris;
+        this.syncTileStats();
+      },
+      onTileEvicted: (id) => {
+        const rec = this.tileRecords.get(id);
+        if (!rec) return;
+        if (rec.buildings) {
+          buildingsRoot.remove(rec.buildings);
+          disposeObject(rec.buildings);
+        }
+        if (rec.roads) {
+          roadsRoot.remove(rec.roads);
+          disposeObject(rec.roads);
+        }
+        if (rec.water) {
+          waterRoot.remove(rec.water);
+          disposeObject(rec.water);
+        }
+        if (rec.parks) {
+          parksRoot.remove(rec.parks);
+          disposeObject(rec.parks);
+        }
+        this.stats.buildings = Math.max(0, this.stats.buildings - rec.bCount);
+        this.stats.roads = Math.max(0, this.stats.roads - rec.rCount);
+        this.stats.triangles = Math.max(0, this.stats.triangles - rec.tris);
+        this.tileRecords.delete(id);
+        this.syncTileStats();
       },
     });
     try {
       await this.tileManager.loadManifest();
-      this.stats.loadedTiles = 0;
-      this.stats.coveragePct = 12;
+      this.syncTileStats();
     } catch {
-      /* core-only */
+      /* macro + core only */
     }
 
     this.applyMode(this.state.mode);
     this.restoreFromUrl();
+    // Kick off initial spatial tiles around restored camera view
+    this.updateTiles(true);
     this.state.setStatus(
       `${status.toUpperCase()} · ${this.stats.buildings.toLocaleString()} buildings`,
     );
@@ -176,19 +315,28 @@ export class CityEngine {
     return true;
   }
 
+  private syncTileStats(): void {
+    const loaded = this.tileManager?.loadedCount ?? 0;
+    const total = this.tileManager?.totalTiles || 1;
+    this.stats.loadedTiles = loaded;
+    this.stats.coveragePct = this.macroDataset
+      ? Math.min(100, Math.max(1, Math.round((loaded / total) * 100)))
+      : Math.min(100, Math.round((loaded / total) * 100));
+  }
+
   private createTrafficParticles(): void {
-    const n = 1200;
+    const n = 2200;
     const positions = new Float32Array(n * 3);
     for (let i = 0; i < n; i++) {
-      positions[i * 3] = (Math.random() - 0.5) * 8000;
-      positions[i * 3 + 1] = 4 + Math.random() * 6;
-      positions[i * 3 + 2] = (Math.random() - 0.5) * 8000;
+      positions[i * 3] = (Math.random() - 0.5) * 42000;
+      positions[i * 3 + 1] = 4 + Math.random() * 8;
+      positions[i * 3 + 2] = (Math.random() - 0.5) * 44000;
     }
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
     const mat = new THREE.PointsMaterial({
       color: 0xf5a524,
-      size: 6,
+      size: 8,
       transparent: true,
       opacity: 0.75,
       depthWrite: false,
@@ -223,12 +371,23 @@ export class CityEngine {
   setDayNight(v: number): void {
     this.state.setDayNight(v);
     this.uniforms.uDayNight.value = v;
-    const night = v;
-    this.scene.fog = new THREE.FogExp2(
-      night > 0.55 ? 0x05080c : 0x1a2430,
-      0.00006 + night * 0.00004,
-    );
-    (this.scene.background as THREE.Color).set(night > 0.55 ? 0x05080c : 0x87a0b4);
+    this.updateFog();
+    (this.scene.background as THREE.Color).set(v > 0.55 ? 0x05080c : 0x87a0b4);
+  }
+
+  private updateFog(): void {
+    const night = this.state.dayNight;
+    const alt = this.cameraCtrl?.camera.position.y ?? 1500;
+    const baseDensity = 0.000045 + night * 0.00003;
+    // Relax fog smoothly at high altitude so full ~50 km Bengaluru overview stays crisp
+    const density = baseDensity / (1 + Math.max(0, alt - 1200) / 2600);
+    const color = night > 0.55 ? 0x05080c : 0x1a2430;
+    if (this.scene.fog instanceof THREE.FogExp2) {
+      this.scene.fog.color.setHex(color);
+      this.scene.fog.density = density;
+    } else {
+      this.scene.fog = new THREE.FogExp2(color, density);
+    }
   }
 
   setQuality(id: Parameters<AppState['setQuality']>[0]): void {
@@ -254,7 +413,6 @@ export class CityEngine {
       this.uniforms.uXRayPlane.value.set(0, 1, 0, 1e6);
       return;
     }
-    // Horizontal scanning plane rising
     this.uniforms.uXRayPlane.value.set(0, 1, 0, 40);
   }
 
@@ -304,17 +462,21 @@ export class CityEngine {
     });
   }
 
-  private updateTiles(): void {
+  private updateTiles(force = false): void {
     if (!this.tileManager || !this.cameraCtrl) return;
     const [lat, lon] = unproject(
       this.cameraCtrl.controls.target.x,
       this.cameraCtrl.controls.target.z,
     );
-    const span = 0.06;
-    const ids = this.tileManager.selectTiles([lat - span, lon - span, lat + span, lon + span]);
-    void this.tileManager.ensureTiles(ids.slice(0, 9));
-    this.stats.loadedTiles = this.tileManager.loadedCount;
-    this.stats.coveragePct = Math.min(100, 12 + this.stats.loadedTiles * 4);
+    const alt = this.cameraCtrl.camera.position.y;
+    const span = alt < 2500 ? 0.055 : alt < 8000 ? 0.095 : 0.14;
+    const maxReq = alt < 2500 ? 9 : alt < 8000 ? 12 : 16;
+    const ids = this.tileManager.selectTilesNear(lat, lon, span, maxReq);
+    const key = ids.join(',');
+    if (!force && key === this.lastTileKey) return;
+    this.lastTileKey = key;
+    void this.tileManager.ensureTiles(ids);
+    this.syncTileStats();
   }
 
   private frame(): void {
@@ -344,14 +506,13 @@ export class CityEngine {
     if (this.particles?.visible) {
       const pos = this.particles.geometry.getAttribute('position') as THREE.BufferAttribute;
       for (let i = 0; i < pos.count; i++) {
-        let x = pos.getX(i) + dt * (20 + (i % 5) * 8);
-        if (x > 4000) x = -4000;
+        let x = pos.getX(i) + dt * (24 + (i % 5) * 10);
+        if (x > 21000) x = -21000;
         pos.setX(i, x);
       }
       pos.needsUpdate = true;
     }
 
-    // Auto quality adapts from last measured FPS in state
     if (this.state.quality.id === 'auto') {
       const resolved = resolveAutoQuality(this.state.stats.fps || 60, getQuality('auto'));
       if (this.bundle) {
@@ -360,12 +521,12 @@ export class CityEngine {
     }
 
     this.cameraCtrl.update(dt);
+    this.updateFog();
     this.updateTiles();
     this.syncUrl(dt);
     this.bundle.renderer.info.reset();
     this.bundle.composer.render();
 
-    // Count visible meshes as draw calls when composer zeroes renderer.info
     let draws = 0;
     this.root.traverse((obj) => {
       const mesh = obj as THREE.Mesh;

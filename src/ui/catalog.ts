@@ -108,14 +108,15 @@ export const EDUCATION: AmenityPlace[] = [
 ];
 
 export const NEIGHBOURHOODS: Neighbourhood[] = [
+  { id: 'full-metro', name: 'Full Metro', lat: 12.99, lon: 77.60, alt: 32000, bbox: [12.78, 77.42, 13.24, 77.82] },
   { id: 'central', name: 'Central', lat: 12.975, lon: 77.594, alt: 900, bbox: [12.96, 77.575, 12.99, 77.615] },
   { id: 'indiranagar', name: 'Indiranagar', lat: 12.9784, lon: 77.6408, alt: 850, bbox: [12.968, 77.63, 12.99, 77.655] },
   { id: 'koramangala', name: 'Koramangala', lat: 12.9352, lon: 77.6245, alt: 900, bbox: [12.92, 77.61, 12.95, 77.64] },
   { id: 'jayanagar', name: 'Jayanagar', lat: 12.925, lon: 77.5938, alt: 900, bbox: [12.91, 77.575, 12.94, 77.61] },
-  { id: 'whitefield', name: 'Whitefield', lat: 12.9698, lon: 77.7499, alt: 1100, bbox: [12.95, 77.72, 12.995, 77.78] },
+  { id: 'whitefield', name: 'Whitefield', lat: 12.985, lon: 77.736, alt: 1200, bbox: [12.95, 77.72, 13.01, 77.78] },
   { id: 'electronic-city', name: 'Electronic City', lat: 12.845, lon: 77.663, alt: 1200, bbox: [12.825, 77.64, 12.865, 77.69] },
-  { id: 'hebbal', name: 'Hebbal / Manyata', lat: 13.04, lon: 77.61, alt: 1100, bbox: [13.02, 77.58, 13.065, 77.64] },
-  { id: 'airport', name: 'Airport corridor', lat: 13.12, lon: 77.66, alt: 2400, bbox: [13.05, 77.6, 13.21, 77.73] },
+  { id: 'hebbal', name: 'Hebbal / Manyata', lat: 13.046, lon: 77.621, alt: 1200, bbox: [13.02, 77.58, 13.07, 77.65] },
+  { id: 'airport', name: 'KIA Airport', lat: 13.1986, lon: 77.7066, alt: 2400, bbox: [13.17, 77.67, 13.23, 77.74] },
 ];
 
 export function allAmenities(): AmenityPlace[] {

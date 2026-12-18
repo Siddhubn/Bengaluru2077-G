@@ -1,8 +1,7 @@
 #!/usr/bin/env node
-import { readdirSync, statSync, writeFileSync, existsSync } from 'node:fs';
+import { readdirSync, statSync, writeFileSync, existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
-import { readFileSync } from 'node:fs';
 
 const dist = join(process.cwd(), 'dist');
 const publicData = join(process.cwd(), 'public', 'data');
@@ -44,23 +43,33 @@ const appJs = assets.filter((f) => f.endsWith('.js') && !/three|vendor/.test(f))
 const threeJs = assets.filter((f) => /three/i.test(f) && f.endsWith('.js'));
 const vendorJs = assets.filter((f) => /vendor/i.test(f) && f.endsWith('.js'));
 const css = assets.filter((f) => f.endsWith('.css'));
-const geo = walk(publicData, (p) => p.endsWith('.json'));
+
+const geoAll = walk(publicData, (p) => p.endsWith('.json'));
+const macroFiles = geoAll.filter((p) => p.endsWith('bengaluru-macro.json'));
+const tileFiles = geoAll.filter((p) => p.includes('/tiles/'));
+const coreMetaFiles = geoAll.filter((p) => !p.endsWith('bengaluru-macro.json') && !p.includes('/tiles/'));
 
 const report = {
   generatedAt: new Date().toISOString(),
   appBundle: sum([...appJs, ...css]),
   threeVendor: sum([...threeJs, ...vendorJs]),
-  geoData: sum(geo),
+  macroData: sum(macroFiles),
+  coreAndMeta: sum(coreMetaFiles),
+  tilesData: sum(tileFiles),
+  geoData: sum(geoAll),
 };
 
 const lines = [
   '# Bundle size report',
   '',
-  `| Category | Files | Raw | Gzip |`,
-  `| --- | ---: | ---: | ---: |`,
+  '| Category | Files | Raw | Gzip |',
+  '| --- | ---: | ---: | ---: |',
   `| App (JS/CSS excl. Three/vendor) | ${report.appBundle.count} | ${fmt(report.appBundle.raw)} | ${fmt(report.appBundle.gz)} |`,
   `| Three.js + vendor | ${report.threeVendor.count} | ${fmt(report.threeVendor.raw)} | ${fmt(report.threeVendor.gz)} |`,
-  `| Geographical data (public/data) | ${report.geoData.count} | ${fmt(report.geoData.raw)} | ${fmt(report.geoData.gz)} |`,
+  `| Macro city-wide layer | ${report.macroData.count} | ${fmt(report.macroData.raw)} | ${fmt(report.macroData.gz)} |`,
+  `| Core + landmarks + metro meta | ${report.coreAndMeta.count} | ${fmt(report.coreAndMeta.raw)} | ${fmt(report.coreAndMeta.gz)} |`,
+  `| Spatial tiles (12x10 metro) | ${report.tilesData.count} | ${fmt(report.tilesData.raw)} | ${fmt(report.tilesData.gz)} |`,
+  `| **Total geographical data** | **${report.geoData.count}** | **${fmt(report.geoData.raw)}** | **${fmt(report.geoData.gz)}** |`,
   '',
 ];
 
