@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-12-18T18:27:23.766Z",
+  "generatedAt": "2026-12-18T19:19:07.917Z",
   "appBundle": {
-    "raw": 70659,
-    "gz": 23972,
+    "raw": 74101,
+    "gz": 25169,
     "count": 2
   },
   "threeVendor": {
@@ -10,9 +10,24 @@
     "gz": 137338,
     "count": 1
   },
+  "macroData": {
+    "raw": 1379915,
+    "gz": 323007,
+    "count": 1
+  },
+  "coreAndMeta": {
+    "raw": 511028,
+    "gz": 115171,
+    "count": 3
+  },
+  "tilesData": {
+    "raw": 18052239,
+    "gz": 3801439,
+    "count": 121
+  },
   "geoData": {
-    "raw": 2212129,
-    "gz": 453526,
-    "count": 85
+    "raw": 19943182,
+    "gz": 4239617,
+    "count": 125
   }
 }

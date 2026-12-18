@@ -4,17 +4,22 @@
 
 Map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, licensed under the [Open Data Commons Open Database License (ODbL)](https://opendatacommons.org/licenses/odbl/).
 
-## Snapshot
+## Full Greater Bengaluru Metropolitan Extract
 
 | Item | Value |
 | --- | --- |
-| Source file | `data/bengaluru-osm.json` (baked Overpass extract) |
-| Derived outputs | `public/data/bengaluru-core.json`, `public/data/tiles/*`, `landmarks.json`, `metro-network.json` |
-| Prep script | `npm run prepare:data` → `scripts/prepare-osm-data.mjs` |
-| Core bbox | ~12.945–12.995 N, 77.565–77.625 E (central Bengaluru) |
-| Metro tile grid | ~12.84–13.20 N, 77.45–77.78 E, 0.04° tiles |
+| Primary source | Geofabrik Southern India OSM PBF (`southern-zone-latest.osm.pbf`, clipped to Greater Bengaluru) |
+| Greater Bengaluru bbox | **12.78–13.24 N, 77.42–77.82 E** (~51 km N–S × ~43.5 km E–W: Electronic City to Kempegowda International Airport, Kengeri to Whitefield) |
+| Raw OSM features scanned | 827,472 buildings, 173,340 roads, 1,256 water bodies, 3,896 parks, 833 rail ways, 614 metro ways, 255 airport runways/taxiways |
+| Tier 1 — City-wide macro layer | `public/data/bengaluru-macro.json` (3,125 skyline/landmark buildings, 4,200 highways/arterials/runways, 320 lakes, 260 parks; 1.32 MB raw / 315.4 KB gzip) |
+| Tier 2 — Central core | `public/data/bengaluru-core.json` (1,838 buildings, 1,062 roads; 0.48 MB raw) |
+| Tier 2 — Spatial tile grid | `public/data/tiles/` — **12 × 10 = 120 tiles** (0.04° ≈ 4.4 km each), **120/120 populated** (75,732 buildings, 48,928 roads, 1,256 lakes/water bodies, 3,729 parks; 17.22 MB raw / 3.63 MB gzip) |
+| Reproducible prep scripts | `scripts/extract-bengaluru-pbf.py` and `npm run prepare:data -- /path/to/southern-zone-latest.osm.pbf` |
 
-The core JSON is loaded first for an immediate 3D view with **zero external API dependency**. Spatial tiles load progressively as the camera moves. Optional Overpass enrichment is best-effort and fails closed to baked data.
+### Two-tier progressive loading
+
+1. **Tier 1 (Macro):** `bengaluru-macro.json` loads immediately on startup alongside `bengaluru-core.json` so zooming out renders the entire ~50 km Bengaluru metropolitan area at once (Outer Ring Road, NICE Road, Hosur Rd, Tumkur Rd, Bellary Rd/Airport Expressway, Old Madras Rd, Mysuru Rd, Bannerghatta Rd, railways, Namma Metro, major lakes, major parks, and Kempegowda International Airport runways/terminals).
+2. **Tier 2 (Detail Tiles):** As the camera pans or flies to any neighbourhood (Whitefield, Electronic City, Indiranagar, Koramangala, Jayanagar, Hebbal/Manyata, KIA Airport, Yelahanka, Kengeri, Bellandur, etc.), `TileManager` streams the nearest spatial tiles, caches them in IndexedDB, and evicts distant meshes cleanly from GPU memory while keeping IndexedDB warm.
 
 ## Building heights
 
@@ -28,13 +33,12 @@ The feature inspector badges which source was used. Simplified landmark markers 
 
 ## Feature coverage
 
-- Building footprints (extruded)
-- Roads by highway hierarchy (motorway → service)
-- Railway / Namma Metro ways from OSM plus curated corridor status
-- Lakes & water bodies, parks & green spaces
+- Real OSM building footprints across all 120 Greater Bengaluru tiles (spatially stratified so high-importance landmarks, tech campuses, terminals, and local neighbourhood blocks all render cleanly)
+- Highways, expressways, arterials, and local streets (`motorway` → `service`)
+- Kempegowda International Airport (BLR) & HAL Airport runways, taxiways, and terminals
+- Railway & Namma Metro corridors from OSM plus curated operational / under-construction / proposed status
+- Lakes & reservoirs (Bellandur, Varthur, Ulsoor, Hebbal, Agara, Madiwala, Nagavara, Sankey, Yelahanka, Hesaraghatta, Jakkur, etc.) and parks / green spaces
 - 25 verified landmarks with English + Kannada labels
-- Curated tech parks, education, hospitals, transport hubs in search/nearby tools
-- Subtle ground grid (not a DEM survey)
 
 ## Namma Metro status
 
@@ -47,6 +51,6 @@ The feature inspector badges which source was used. Simplified landmark markers 
 
 ## Coverage limitations
 
-- Dense geometry is concentrated in the central baked extract; outer metro tiles may be empty until re-run of the prepare script against a wider Overpass extract.
-- Terrain elevation is stylised (flat ground + fog), not a surveyed DEM.
+- Individual spatial tiles are capped at 900 stratified buildings and 450 roads per ~19 km² tile so total static assets stay lean (~4.04 MB gzipped across all 125 JSON files) for fast free GitHub Pages hosting and smooth browser memory usage.
+- Terrain elevation is stylised (flat ground disc + grid + altitude-aware fog), not a surveyed DEM.
 - Amenities outside OSM tags may be incomplete.
