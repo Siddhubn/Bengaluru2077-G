@@ -10,6 +10,8 @@ export interface FocusTarget {
   durationMs?: number;
 }
 
+const PAN_LIMIT_M = 32000;
+
 export class CityCamera {
   readonly camera: THREE.PerspectiveCamera;
   readonly controls: OrbitControls;
@@ -25,14 +27,14 @@ export class CityCamera {
   } | null = null;
 
   constructor(canvas: HTMLCanvasElement) {
-    this.camera = new THREE.PerspectiveCamera(48, 1, 2, 48000);
+    this.camera = new THREE.PerspectiveCamera(48, 1, 2, 160000);
     this.camera.position.set(3200, 2100, 3400);
     this.controls = new OrbitControls(this.camera, canvas);
     this.controls.enableDamping = true;
     this.controls.dampingFactor = 0.07;
     this.controls.maxPolarAngle = Math.PI * 0.49;
     this.controls.minDistance = 40;
-    this.controls.maxDistance = 22000;
+    this.controls.maxDistance = 58000;
     this.controls.target.set(0, 0, 0);
 
     window.addEventListener('keydown', (e) => this.keys.add(e.code));
@@ -77,7 +79,7 @@ export class CityCamera {
     const dz = this.controls.target.z - this.camera.position.z;
     let hdg = (Math.atan2(dx, -dz) * 180) / Math.PI;
     if (hdg < 0) hdg += 360;
-    const dist = this.camera.position.distanceTo(this.controls.target);
+    const dist = Math.max(1, this.camera.position.distanceTo(this.controls.target));
     const pitch = (Math.asin(Math.min(1, Math.max(-1, (this.camera.position.y - this.controls.target.y) / dist))) * 180) / Math.PI;
     return { lat, lon, alt: this.camera.position.y, hdg, pitch };
   }
@@ -106,11 +108,14 @@ export class CityCamera {
     } else {
       this.applyKeyboard(dt);
     }
+    this.controls.target.x = Math.max(-PAN_LIMIT_M, Math.min(PAN_LIMIT_M, this.controls.target.x));
+    this.controls.target.z = Math.max(-PAN_LIMIT_M, Math.min(PAN_LIMIT_M, this.controls.target.z));
     this.controls.update();
   }
 
   private applyKeyboard(dt: number): void {
-    const speed = (this.keys.has('ShiftLeft') ? 900 : 380) * dt;
+    const baseSpeed = Math.max(380, Math.min(4800, this.camera.position.y * 0.65));
+    const speed = (this.keys.has('ShiftLeft') ? baseSpeed * 2.4 : baseSpeed) * dt;
     const forward = new THREE.Vector3();
     this.camera.getWorldDirection(forward);
     forward.y = 0;
@@ -127,7 +132,7 @@ export class CityCamera {
     if (this.keys.has('KeyA') || this.keys.has('ArrowLeft')) move(right.clone().multiplyScalar(-speed));
     if (this.keys.has('KeyD') || this.keys.has('ArrowRight')) move(right.clone().multiplyScalar(speed));
     if (this.keys.has('KeyQ')) this.camera.position.y += speed * 0.7;
-    if (this.keys.has('KeyE')) this.camera.position.y -= speed * 0.7;
+    if (this.keys.has('KeyE')) this.camera.position.y = Math.max(12, this.camera.position.y - speed * 0.7);
     if (this.keys.has('KeyR')) this.controls.target.y += speed * 0.3;
     if (this.keys.has('KeyF')) this.controls.target.y -= speed * 0.3;
   }

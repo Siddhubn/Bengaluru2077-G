@@ -1,4 +1,4 @@
-import { idbGet, idbSet, idbDelete } from './cache';
+import { idbGet, idbSet } from './cache';
 import { normalizeDataset } from './osm-parser';
 import type { CityDataset, TileManifest } from './types';
 
@@ -35,6 +35,10 @@ export class TileManager {
     return this.loaded.size;
   }
 
+  get totalTiles(): number {
+    return this.manifest?.populatedTiles ?? this.manifest?.tiles.length ?? 0;
+  }
+
   getManifest(): TileManifest | null {
     return this.manifest;
   }
@@ -50,18 +54,31 @@ export class TileManager {
   /** Select tile ids whose bbox intersects the view bbox [s,w,n,e]. */
   selectTiles(viewBbox: [number, number, number, number]): string[] {
     if (!this.manifest) return [];
-    const [vs, vw, vn, ve] = viewBbox;
-    return this.manifest.tiles
-      .filter((t) => {
-        const [ts, tw, tn, te] = t.bbox;
-        return !(te < vw || tw > ve || tn < vs || ts > vn);
-      })
-      .map((t) => t.id);
+    return tilesIntersectingBbox(this.manifest.tiles, viewBbox);
+  }
+
+  /** Select tile ids intersecting view bbox, sorted closest-first to (lat, lon). */
+  selectTilesNear(lat: number, lon: number, span: number, maxCount = 12): string[] {
+    if (!this.manifest) return [];
+    const vs = lat - span;
+    const vw = lon - span;
+    const vn = lat + span;
+    const ve = lon + span;
+    const hits: Array<{ id: string; d2: number }> = [];
+    for (const t of this.manifest.tiles) {
+      const [ts, tw, tn, te] = t.bbox;
+      if (te < vw || tw > ve || tn < vs || ts > vn) continue;
+      const clat = (ts + tn) * 0.5;
+      const clon = (tw + te) * 0.5;
+      const d2 = (clat - lat) ** 2 + (clon - lon) ** 2;
+      hits.push({ id: t.id, d2 });
+    }
+    hits.sort((a, b) => a.d2 - b.d2);
+    return hits.slice(0, maxCount).map((h) => h.id);
   }
 
   async ensureTiles(ids: string[]): Promise<void> {
     const wanted = new Set(ids);
-    // Cancel obsolete inflight
     for (const [id, job] of this.inflight) {
       if (!wanted.has(id)) {
         job.controller.abort();
@@ -102,7 +119,8 @@ export class TileManager {
   }
 
   private async fetchTile(id: string, signal: AbortSignal): Promise<CityDataset | null> {
-    const cached = await idbGet<unknown>(`tile:${id}`);
+    const cacheKey = `tile:v2:${id}`;
+    const cached = await idbGet<unknown>(cacheKey);
     if (cached) return normalizeDataset(cached);
 
     const meta = this.manifest?.tiles.find((t) => t.id === id);
@@ -115,7 +133,7 @@ export class TileManager {
       const res = await fetch(url, { signal, cache: 'force-cache' });
       if (!res.ok) return null;
       const raw = await res.json();
-      await idbSet(`tile:${id}`, raw);
+      void idbSet(cacheKey, raw);
       return normalizeDataset(raw);
     } catch (err) {
       if ((err as Error).name === 'AbortError') return null;
@@ -134,7 +152,6 @@ export class TileManager {
       const oldest = this.lru.shift()!;
       if (!this.loaded.has(oldest)) continue;
       this.loaded.delete(oldest);
-      void idbDelete(`tile:${oldest}`);
       this.onTileEvicted?.(oldest);
     }
   }

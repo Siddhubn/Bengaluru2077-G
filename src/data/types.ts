@@ -180,6 +180,11 @@ export interface TileRef {
   bbox: GeoBBox | [number, number, number, number];
   url: string;
   lod?: number;
+  count?: number;
+  roads?: number;
+  water?: number;
+  parks?: number;
+  bytes?: number;
   buildingCount?: number;
   roadCount?: number;
   hash?: string;
@@ -191,8 +196,19 @@ export interface TileManifest {
   version: number | string;
   center?: LatLon | [number, number];
   bbox: GeoBBox | [number, number, number, number];
+  tileSize?: number;
   tileSizeDeg?: number;
   origin?: [number, number];
+  rows?: number;
+  cols?: number;
+  totalTiles?: number;
+  populatedTiles?: number;
+  totals?: {
+    buildings: number;
+    roads: number;
+    water: number;
+    parks: number;
+  };
   tiles: TileRef[];
 }
 
