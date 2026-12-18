@@ -1,6 +1,6 @@
 # BENGALURU 2077 — The City Beyond the Map
 
-**Live demo:** https://siddhubn.github.io/Bengaluru2077-Grok/
+**Live demo:** https://siddhubn.github.io/Bengaluru2077-G/
 
 Real-time interactive 3D digital twin of **all of Greater Bengaluru** (`12.78–13.24 N, 77.42–77.82 E` — Electronic City to Kempegowda International Airport, Kengeri to Whitefield) powered by Three.js, WebGL 2, custom GLSL shaders, OpenStreetMap geography, Vite, and GitHub Pages. No paid APIs, no backend, no credentials.
 

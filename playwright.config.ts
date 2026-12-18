@@ -7,7 +7,7 @@ export default defineConfig({
   timeout: 120_000,
   retries: 0,
   use: {
-    baseURL: 'http://127.0.0.1:4173/Bengaluru2077-Grok/',
+    baseURL: 'http://127.0.0.1:4173/',
     viewport: { width: 1440, height: 900 },
     trace: 'on-first-retry',
     launchOptions: {
@@ -22,7 +22,7 @@ export default defineConfig({
   },
   webServer: {
     command: 'npx vite preview --host 127.0.0.1 --port 4173',
-    url: 'http://127.0.0.1:4173/Bengaluru2077-Grok/',
+    url: 'http://127.0.0.1:4173/',
     reuseExistingServer: true,
     timeout: 120_000,
   },
