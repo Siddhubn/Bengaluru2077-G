@@ -1,0 +1,320 @@
+{
+  "version": "2025-12",
+  "attribution": "Namma Metro / BMRCL — status curated from public sources; verify against official maps.",
+  "statusDate": "2025-06",
+  "lines": [
+    {
+      "id": "purple",
+      "name": "Purple Line",
+      "nameKn": "ಪರ್ಪಲ್ ಲೈನ್",
+      "color": "#9b59b6",
+      "status": "operational",
+      "statusDate": "2016-2023",
+      "stations": [
+        {
+          "name": "Baiyyappanahalli",
+          "lat": 12.9907,
+          "lon": 77.6525
+        },
+        {
+          "name": "Indiranagar",
+          "lat": 12.9784,
+          "lon": 77.6408
+        },
+        {
+          "name": "Halasuru",
+          "lat": 12.977,
+          "lon": 77.626
+        },
+        {
+          "name": "MG Road",
+          "lat": 12.9755,
+          "lon": 77.6065
+        },
+        {
+          "name": "Cubbon Park",
+          "lat": 12.9768,
+          "lon": 77.597
+        },
+        {
+          "name": "Vidhana Soudha",
+          "lat": 12.979,
+          "lon": 77.5915
+        },
+        {
+          "name": "Sir M. Visveshwaraya",
+          "lat": 12.975,
+          "lon": 77.584
+        },
+        {
+          "name": "Kempegowda Majestic",
+          "lat": 12.9767,
+          "lon": 77.5713
+        },
+        {
+          "name": "City Railway Station",
+          "lat": 12.9775,
+          "lon": 77.568
+        },
+        {
+          "name": "Magadi Road",
+          "lat": 12.975,
+          "lon": 77.555
+        },
+        {
+          "name": "Mysuru Road",
+          "lat": 12.95,
+          "lon": 77.52
+        },
+        {
+          "name": "Kengeri",
+          "lat": 12.908,
+          "lon": 77.485
+        }
+      ]
+    },
+    {
+      "id": "green",
+      "name": "Green Line",
+      "nameKn": "ಗ್ರೀನ್ ಲೈನ್",
+      "color": "#27ae60",
+      "status": "operational",
+      "statusDate": "2017-2021",
+      "stations": [
+        {
+          "name": "Nagasandra",
+          "lat": 13.048,
+          "lon": 77.5005
+        },
+        {
+          "name": "Yeshwanthpur",
+          "lat": 13.0235,
+          "lon": 77.55
+        },
+        {
+          "name": "Sandal Soap Factory",
+          "lat": 13.01,
+          "lon": 77.55
+        },
+        {
+          "name": "Rajajinagar",
+          "lat": 12.991,
+          "lon": 77.555
+        },
+        {
+          "name": "Kempegowda Majestic",
+          "lat": 12.9767,
+          "lon": 77.5713,
+          "interchange": true
+        },
+        {
+          "name": "Chickpete",
+          "lat": 12.97,
+          "lon": 77.575
+        },
+        {
+          "name": "National College",
+          "lat": 12.95,
+          "lon": 77.573
+        },
+        {
+          "name": "Lalbagh",
+          "lat": 12.9507,
+          "lon": 77.5848
+        },
+        {
+          "name": "South End Circle",
+          "lat": 12.94,
+          "lon": 77.58
+        },
+        {
+          "name": "Jayanagar",
+          "lat": 12.9308,
+          "lon": 77.5838
+        },
+        {
+          "name": "Banashankari",
+          "lat": 12.925,
+          "lon": 77.55
+        },
+        {
+          "name": "Yelachenahalli",
+          "lat": 12.9,
+          "lon": 77.57
+        }
+      ]
+    },
+    {
+      "id": "yellow",
+      "name": "Yellow Line",
+      "nameKn": "ಯೆಲ್ಲೋ ಲೈನ್",
+      "color": "#f1c40f",
+      "status": "operational",
+      "statusDate": "2025-08",
+      "stations": [
+        {
+          "name": "RV Road",
+          "lat": 12.935,
+          "lon": 77.58
+        },
+        {
+          "name": "Ragigudda",
+          "lat": 12.92,
+          "lon": 77.585
+        },
+        {
+          "name": "Jayadeva Hospital",
+          "lat": 12.915,
+          "lon": 77.6
+        },
+        {
+          "name": "BTM Layout",
+          "lat": 12.916,
+          "lon": 77.61
+        },
+        {
+          "name": "Central Silk Board",
+          "lat": 12.9177,
+          "lon": 77.6238
+        },
+        {
+          "name": "Bommanahalli",
+          "lat": 12.9,
+          "lon": 77.63
+        },
+        {
+          "name": "Hongasandra",
+          "lat": 12.885,
+          "lon": 77.64
+        },
+        {
+          "name": "Kudlu Gate",
+          "lat": 12.87,
+          "lon": 77.645
+        },
+        {
+          "name": "Singasandra",
+          "lat": 12.86,
+          "lon": 77.65
+        },
+        {
+          "name": "Hosa Road",
+          "lat": 12.85,
+          "lon": 77.655
+        },
+        {
+          "name": "Electronics City",
+          "lat": 12.8452,
+          "lon": 77.6602
+        }
+      ]
+    },
+    {
+      "id": "pink",
+      "name": "Pink Line",
+      "nameKn": "ಪಿಂಕ್ ಲೈನ್",
+      "color": "#e91e8c",
+      "status": "under_construction",
+      "statusDate": "2025-06",
+      "stations": [
+        {
+          "name": "Kalena Agrahara",
+          "lat": 12.87,
+          "lon": 77.58
+        },
+        {
+          "name": "Jayadeva Hospital",
+          "lat": 12.915,
+          "lon": 77.6,
+          "interchange": true
+        },
+        {
+          "name": "MG Road",
+          "lat": 12.9755,
+          "lon": 77.6065,
+          "interchange": true
+        },
+        {
+          "name": "Pottery Town",
+          "lat": 12.995,
+          "lon": 77.61
+        },
+        {
+          "name": "Nagawara",
+          "lat": 13.04,
+          "lon": 77.62
+        }
+      ]
+    },
+    {
+      "id": "blue",
+      "name": "Blue Line (Airport)",
+      "nameKn": "ಬ್ಲೂ ಲೈನ್",
+      "color": "#3498db",
+      "status": "under_construction",
+      "statusDate": "2025-06",
+      "stations": [
+        {
+          "name": "KR Puram",
+          "lat": 13.0076,
+          "lon": 77.6964
+        },
+        {
+          "name": "Horamavu",
+          "lat": 13.03,
+          "lon": 77.66
+        },
+        {
+          "name": "Hebbal",
+          "lat": 13.0358,
+          "lon": 77.597
+        },
+        {
+          "name": "Yelahanka",
+          "lat": 13.1,
+          "lon": 77.6
+        },
+        {
+          "name": "Airport City",
+          "lat": 13.18,
+          "lon": 77.7
+        },
+        {
+          "name": "KIA Terminals",
+          "lat": 13.1989,
+          "lon": 77.7069
+        }
+      ]
+    },
+    {
+      "id": "orange",
+      "name": "Orange Line (ORR)",
+      "nameKn": "ಆರೆಂಜ್ ಲೈನ್",
+      "color": "#e67e22",
+      "status": "proposed",
+      "statusDate": "2025-06",
+      "stations": [
+        {
+          "name": "Hebbal",
+          "lat": 13.0358,
+          "lon": 77.597
+        },
+        {
+          "name": "ORR Central",
+          "lat": 12.96,
+          "lon": 77.69
+        },
+        {
+          "name": "Bellandur",
+          "lat": 12.935,
+          "lon": 77.667
+        },
+        {
+          "name": "Silk Board",
+          "lat": 12.9177,
+          "lon": 77.6238
+        }
+      ]
+    }
+  ]
+}

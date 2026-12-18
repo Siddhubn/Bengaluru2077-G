@@ -1,0 +1,205 @@
+{
+  "version": "1.0",
+  "landmarks": [
+    {
+      "id": "vidhana-soudha",
+      "nameEn": "Vidhana Soudha",
+      "nameKn": "ವಿಧಾನ ಸೌಧ",
+      "lat": 12.9796,
+      "lon": 77.5907,
+      "category": "government"
+    },
+    {
+      "id": "cubbon-park",
+      "nameEn": "Cubbon Park",
+      "nameKn": "ಕಬ್ಬನ್ ಪಾರ್ಕ್",
+      "lat": 12.9763,
+      "lon": 77.5929,
+      "category": "park"
+    },
+    {
+      "id": "lalbagh",
+      "nameEn": "Lalbagh Botanical Garden",
+      "nameKn": "ಲಾಲ್‌ಬಾಗ್ ಸಸ್ಯೋದ್ಯಾನ",
+      "lat": 12.9507,
+      "lon": 77.5848,
+      "category": "park"
+    },
+    {
+      "id": "bengaluru-palace",
+      "nameEn": "Bengaluru Palace",
+      "nameKn": "ಬೆಂಗಳೂರು ಅರಮನೆ",
+      "lat": 12.9987,
+      "lon": 77.592,
+      "category": "heritage"
+    },
+    {
+      "id": "ub-city",
+      "nameEn": "UB City",
+      "nameKn": "ಯುಬಿ ಸಿಟಿ",
+      "lat": 12.9716,
+      "lon": 77.5963,
+      "category": "commercial"
+    },
+    {
+      "id": "chinnaswamy",
+      "nameEn": "M. Chinnaswamy Stadium",
+      "nameKn": "ಎಂ. ಚಿನ್ನಸ್ವಾಮಿ ಸ್ಟೇಡಿಯಂ",
+      "lat": 12.9788,
+      "lon": 77.5995,
+      "category": "stadium"
+    },
+    {
+      "id": "visvesvaraya-museum",
+      "nameEn": "Visvesvaraya Industrial and Technological Museum",
+      "nameKn": "ವಿಶ್ವೇಶ್ವರಯ್ಯ ಕೈಗಾರಿಕಾ ಮತ್ತು ತಾಂತ್ರಿಕ ವಸ್ತುಸಂಗ್ರಹಾಲಯ",
+      "lat": 12.9752,
+      "lon": 77.5963,
+      "category": "museum"
+    },
+    {
+      "id": "iskcon",
+      "nameEn": "ISKCON Temple",
+      "nameKn": "ಇಸ್ಕಾನ್ ದೇವಾಲಯ",
+      "lat": 13.0098,
+      "lon": 77.5511,
+      "category": "temple"
+    },
+    {
+      "id": "iisc",
+      "nameEn": "Indian Institute of Science",
+      "nameKn": "ಭಾರತೀಯ ವಿಜ್ಞಾನ ಸಂಸ್ಥೆ",
+      "lat": 13.0217,
+      "lon": 77.5672,
+      "category": "education"
+    },
+    {
+      "id": "majestic",
+      "nameEn": "Majestic",
+      "nameKn": "ಮೆಜೆಸ್ಟಿಕ್",
+      "lat": 12.9767,
+      "lon": 77.5713,
+      "category": "transport"
+    },
+    {
+      "id": "mg-road",
+      "nameEn": "MG Road",
+      "nameKn": "ಎಂಜಿ ರೋಡ್",
+      "lat": 12.975,
+      "lon": 77.6065,
+      "category": "commercial"
+    },
+    {
+      "id": "church-street",
+      "nameEn": "Church Street",
+      "nameKn": "ಚರ್ಚ್ ಸ್ಟ್ರೀಟ್",
+      "lat": 12.9756,
+      "lon": 77.603,
+      "category": "commercial"
+    },
+    {
+      "id": "indiranagar",
+      "nameEn": "Indiranagar",
+      "nameKn": "ಇಂದಿರಾನಗರ",
+      "lat": 12.9784,
+      "lon": 77.6408,
+      "category": "neighbourhood"
+    },
+    {
+      "id": "koramangala",
+      "nameEn": "Koramangala",
+      "nameKn": "ಕೋರಮಂಗಲ",
+      "lat": 12.9352,
+      "lon": 77.6245,
+      "category": "neighbourhood"
+    },
+    {
+      "id": "jayanagar",
+      "nameEn": "Jayanagar",
+      "nameKn": "ಜಯನಗರ",
+      "lat": 12.9308,
+      "lon": 77.5838,
+      "category": "neighbourhood"
+    },
+    {
+      "id": "whitefield",
+      "nameEn": "Whitefield",
+      "nameKn": "ವೈಟ್‌ಫೀಲ್ಡ್",
+      "lat": 12.9698,
+      "lon": 77.75,
+      "category": "tech"
+    },
+    {
+      "id": "electronic-city",
+      "nameEn": "Electronic City",
+      "nameKn": "ಎಲೆಕ್ಟ್ರಾನಿಕ್ ಸಿಟಿ",
+      "lat": 12.8452,
+      "lon": 77.6602,
+      "category": "tech"
+    },
+    {
+      "id": "manyata",
+      "nameEn": "Manyata Tech Park",
+      "nameKn": "ಮನ್ಯತಾ ಟೆಕ್ ಪಾರ್ಕ್",
+      "lat": 13.0475,
+      "lon": 77.6211,
+      "category": "tech"
+    },
+    {
+      "id": "orr",
+      "nameEn": "Outer Ring Road",
+      "nameKn": "ಹೊರ ವಲಯ ರಸ್ತೆ",
+      "lat": 12.935,
+      "lon": 77.69,
+      "category": "transport"
+    },
+    {
+      "id": "silk-board",
+      "nameEn": "Silk Board Junction",
+      "nameKn": "ಸಿಲ್ಕ್ ಬೋರ್ಡ್ ಜಂಕ್ಷನ್",
+      "lat": 12.9177,
+      "lon": 77.6238,
+      "category": "transport"
+    },
+    {
+      "id": "kr-puram",
+      "nameEn": "KR Puram",
+      "nameKn": "ಕೆ.ಆರ್. ಪುರಂ",
+      "lat": 13.0076,
+      "lon": 77.6964,
+      "category": "neighbourhood"
+    },
+    {
+      "id": "hebbal",
+      "nameEn": "Hebbal",
+      "nameKn": "ಹೆಬ್ಬಾಳ",
+      "lat": 13.0358,
+      "lon": 77.597,
+      "category": "neighbourhood"
+    },
+    {
+      "id": "bellandur-lake",
+      "nameEn": "Bellandur Lake",
+      "nameKn": "ಬೆಳ್ಳಂದೂರು ಕೆರೆ",
+      "lat": 12.935,
+      "lon": 77.667,
+      "category": "water"
+    },
+    {
+      "id": "ulsoor-lake",
+      "nameEn": "Ulsoor Lake",
+      "nameKn": "ಹಲಸೂರು ಕೆರೆ",
+      "lat": 12.9815,
+      "lon": 77.618,
+      "category": "water"
+    },
+    {
+      "id": "kia",
+      "nameEn": "Kempegowda International Airport",
+      "nameKn": "ಕೆಂಪೇಗೌಡ ಅಂತಾರಾಷ್ಟ್ರೀಯ ವಿಮಾನ ನಿಲ್ದಾಣ",
+      "lat": 13.1989,
+      "lon": 77.7069,
+      "category": "airport"
+    }
+  ]
+}
