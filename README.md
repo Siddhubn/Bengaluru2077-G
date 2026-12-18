@@ -1,60 +1,80 @@
-# Bengaluru 2077
+# BENGALURU 2077 — The City Beyond the Map
 
-**Live Demo:** https://siddhubn.github.io/Bengaluru2077-Grok/
+**Live demo:** https://siddhubn.github.io/Bengaluru2077-Grok/
 
-A tactical 3D view of central Bengaluru built with Three.js, WebGL, GLSL shaders, and OpenStreetMap data. The site is a static frontend and deploys on GitHub Pages with no backend or API keys.
+Real-time interactive 3D digital twin of Bengaluru — Three.js, WebGL 2, custom GLSL shaders, OpenStreetMap geography, Vite, and GitHub Pages. No paid APIs, no backend, no credentials.
+
+![Cyberpunk mode](docs/screenshots/01-cyberpunk.png)
 
 ## Features
 
-- Merged building meshes with GLSL modes: **Grid**, **Hologram**, **Signal Scan**, and **Heat Map**
-- Road network, Namma Metro corridors (Purple / Green / Yellow), parks, lakes, and landmark markers
-- Baked OpenStreetMap snapshot for instant first load, plus live Overpass fetch with mirror fallbacks
-- Dark HUD inspired by a sci-fi city telemetry frame: IST clock, altitude ruler, sector fly-tos, layer toggles, cinematic orbit
-- Responsive layout for desktop and mobile
+- Geographically accurate central Bengaluru with progressive spatial tiles
+- 11 visualisation modes (Reality → Cyberpunk → Holographic → Urban Intel → Metro → Traffic → Density → Green → Blueprint → Satellite-inspired → Cinematic)
+- Shared GLSL uniforms — mode switches without shader recompilation
+- 25 verified landmarks with English + Kannada labels
+- Namma Metro corridors with operational / under-construction / proposed status
+- Command-centre HUD, Cmd/Ctrl+K palette, search, inspector, minimap, URL state sharing
+- Signature experiences: City Awakens intro, Urban Pulse, City X-Ray, cinematic tours, digital postcard, What-if Lab
+- Live render stats (FPS, buildings, roads, metro, tiles, triangles, draw calls) — never hardcoded
+
+## Screenshots
+
+| Mode | Preview |
+| --- | --- |
+| Cyberpunk 2077 | ![Cyberpunk](docs/screenshots/01-cyberpunk.png) |
+| Reality | ![Reality](docs/screenshots/02-reality.png) |
+| Holographic | ![Hologram](docs/screenshots/03-hologram.png) |
+| Metro | ![Metro](docs/screenshots/04-metro.png) |
+| Blueprint | ![Blueprint](docs/screenshots/05-blueprint.png) |
+| Mobile | ![Mobile](docs/screenshots/12-mobile-holographic.png) |
 
 ## Controls
 
 | Input | Action |
 | --- | --- |
-| Drag | Orbit |
-| Scroll / pinch | Zoom |
-| Right-drag / two-finger drag | Pan |
-| `SECTORS` (S1–S4) | Smooth camera fly to Central, Indiranagar, Koramangala, Electronic City / ORR |
-| Mode buttons | Switch GLSL visual mode |
-| `CINEMATIC` | Toggle fly-through orbit |
-| `BLD` / `RDS` / `METRO` / `LND` | Toggle map layers |
+| Drag / scroll / pinch | Orbit / zoom |
+| Right-drag / two-finger | Pan |
+| WASD / arrows | Move |
+| Q / E | Altitude |
+| R / F | Target height |
+| Ctrl/Cmd+K | Command palette |
+| Mode buttons | Switch visualisation |
+| URL `?lat&lon&alt&hdg&pitch&mode&time` | Share / restore exact view |
 
 ## Architecture
 
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Data pipeline & licences: [docs/DATA.md](docs/DATA.md). Sizes: [docs/BENCHMARKS.md](docs/BENCHMARKS.md).
+
 ```
-index.html          HUD shell
-css/hud.css         Tactical overlay styles
-js/main.js          Scene, bloom, animation loop
-js/city.js          OSM → Three.js geometries (merged meshes)
-js/shaders.js       Building + ground GLSL materials
-js/osm.js           Baked load + Overpass mirrors
-js/hud.js           Clock, telemetry, sectors, controls
-data/bengaluru-osm.json   Lightweight baked OSM snapshot
+src/core          engine, renderer, camera, quality
+src/data          projection, OSM, tiles, IndexedDB
+src/geometry      merged meshes + worker
+src/shaders       GLSL library (shared uMode uniforms)
+src/modes         11 mode registry
+src/ui            command-centre HUD
+src/experiences   intro, tours, pulse, xray, postcard
+public/data       core JSON + tiles + landmarks + metro
 ```
 
-Relative asset paths are used so the app works under `https://siddhubn.github.io/Bengaluru2077-Grok/`.
+## Bundle sizes (gzip, production build)
+
+| Category | Gzip |
+| --- | ---: |
+| App (excl. Three) | ~23 KB |
+| Three.js | ~134 KB |
+| Geographical data | ~443 KB |
 
 ## Local development
 
-Serve the repo root over HTTP (ES modules will not load from `file://`):
-
 ```bash
-python3 -m http.server 8000
+npm ci
+npm run prepare:data   # regenerate public/data from baked OSM
+npm run dev            # http://localhost:5173/Bengaluru2077-Grok/
+npm test
+npm run build
+npm run preview
 ```
 
-Open http://localhost:8000
+## Attribution
 
-Internet is needed for the Three.js CDN. The baked dataset renders without Overpass; live refresh uses public Overpass endpoints and may be rate-limited.
-
-## OpenStreetMap
-
-Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). Building heights are estimated from OSM tags (`height` / `building:levels`) when present; otherwise a stable procedural height is used. Metro lines combine mapped railway ways with curated corridor hints. Density in Heat Map mode is footprint count per cell, not live traffic.
-
-## Deploy
-
-Pushes to `main` run `.github/workflows/deploy.yml`, which publishes the repository root to GitHub Pages via `actions/configure-pages@v5`, `actions/upload-pages-artifact@v3`, and `actions/deploy-pages@v4`. Enable GitHub Pages with the **GitHub Actions** source in the repository settings.
+Map data © OpenStreetMap contributors (ODbL). See [docs/THIRD_PARTY_NOTICES.md](docs/THIRD_PARTY_NOTICES.md).
